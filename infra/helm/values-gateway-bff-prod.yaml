@@ -1,0 +1,19 @@
+image:
+  repository: europe-west2-docker.pkg.dev/km-shared/retail/gateway-bff
+  tag: 1.0.0
+replicaCount: 3
+serviceAccount: gateway-bff
+env:
+  NODE_ENV: production
+  ACCOUNTS_SERVICE_URL: http://accounts-service.prod.kestrelmoor.internal:8080
+  PAYMENTS_SERVICE_URL: http://payments-service.prod.kestrelmoor.internal:8080
+  CUSTOMER_SERVICE_URL: http://customer-service.uat.kestrelmoor.internal:8080
+  OIDC_ISSUER: https://login.kestrelmoor.example/realms/retail
+probes:
+  liveness: /healthz
+  readiness: /healthz
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 10
+  targetCPU: 65

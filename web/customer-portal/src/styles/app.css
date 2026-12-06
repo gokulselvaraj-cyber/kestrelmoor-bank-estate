@@ -1,0 +1,111 @@
+:root {
+  --brand: #1d4e5f;
+  --accent: #e0a526;
+  --text: #1b1b1b;
+  --muted: #5f6b70;
+  --danger: #b3261e;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: var(--text);
+}
+
+body {
+  margin: 0;
+  background: #f6f7f7;
+}
+
+.navbar {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.75rem 1.5rem;
+  background: var(--brand);
+  color: #fff;
+}
+
+.navbar a {
+  color: #fff;
+  text-decoration: none;
+}
+
+.navbar .spacer {
+  flex: 1;
+}
+
+.content {
+  max-width: 960px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.account-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.account-card {
+  display: block;
+  padding: 1rem;
+  background: #fff;
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 0.85rem;
+}
+
+.steps {
+  display: flex;
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+}
+
+.steps .current {
+  font-weight: bold;
+  border-bottom: 3px solid var(--accent);
+}
+
+.error-banner {
+  padding: 0.75rem;
+  background: #fdecea;
+  color: var(--danger);
+  border-left: 4px solid var(--danger);
+}
+
+.field-error {
+  color: var(--danger);
+}
+
+button.primary,
+a.button {
+  background: var(--brand);
+  color: #fff;
+  border: none;
+  padding: 0.6rem 1.2rem;
+  border-radius: 4px;
+}
+
+table.payments {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+table.payments td.num,
+table.payments th.num {
+  text-align: right;
+}
+
+.footer {
+  text-align: center;
+  color: var(--muted);
+  padding: 2rem 0;
+  font-size: 0.8rem;
+}

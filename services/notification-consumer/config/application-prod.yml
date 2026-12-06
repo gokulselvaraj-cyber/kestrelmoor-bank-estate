@@ -1,0 +1,16 @@
+kafka:
+  brokers:
+    - kafka-0.prod.kestrelmoor.internal:9092
+    - kafka-1.prod.kestrelmoor.internal:9092
+    - kafka-2.prod.kestrelmoor.internal:9092
+  schema_registry: http://schema-registry.prod.kestrelmoor.internal:8081
+  topics:
+    - accounts.opened
+    - payments.setled
+    - payments.failed
+smtp:
+  host: smtp.kestrelmoor.internal
+  port: 587
+customer_service:
+  base_url: http://customer-service.prod.kestrelmoor.internal:8080
+  timeout_ms: 1500

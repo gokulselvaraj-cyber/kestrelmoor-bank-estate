@@ -1,0 +1,10 @@
+{
+  "accountId": "KMA-0000000004",
+  "payeeId": "00000000-0000-4000-8000-000000000004",
+  "payeeName": "Owen Haskett",
+  "amount": 5891.27,
+  "currency": "GBP",
+  "reference": "TEST REF 04",
+  "idempotencyKey": "fixture-04",
+  "confirmedDuplicate": false
+}

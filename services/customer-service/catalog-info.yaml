@@ -1,0 +1,14 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: customer-service
+  description: Customer records, KYC, consents and complaints
+  annotations:
+    gitlab.com/project-slug: kestrelmoor/retail-platform
+spec:
+  type: service
+  lifecycle: production
+  owner: team-customer-platform
+  system: retail-banking
+  providesApis:
+  - customer-api

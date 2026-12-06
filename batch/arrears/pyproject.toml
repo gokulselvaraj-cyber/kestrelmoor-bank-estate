@@ -1,0 +1,15 @@
+[project]
+name = "km-arrears"
+version = "1.4.0"
+description = "Daily arrears cases from the ledger replica for the collections team"
+requires-python = ">=3.12"
+dependencies = [
+    "oracledb==2.2.1",
+    "psycopg[binary]==3.1.19",
+]
+
+[project.optional-dependencies]
+test = ["pytest==8.2.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

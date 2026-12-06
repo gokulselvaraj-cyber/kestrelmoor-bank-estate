@@ -1,0 +1,17 @@
+# Code owners. The last matching line wins.
+*                                   @kestrelmoor/platform-infra
+/services/accounts-service/         @kestrelmoor/accounts-core
+/services/payments-service/         @kestrelmoor/payments-core
+/services/customer-service/         @kestrelmoor/customer-platform
+/services/cards-service/            @kestrelmoor/cards
+/web/                               @kestrelmoor/digital
+/batch/statements/                  @kestrelmoor/data-platform
+/batch/arrears/                     @kestrelmoor/collections
+/mainframe/                         @kestrelmoor/mainframe-ledger
+/db/oracle/                         @kestrelmoor/mainframe-ledger
+/db/postgres/                       @kestrelmoor/accounts-core
+/vendor/clearwater-sdk/             @kestrelmoor/payments-core
+/contracts/                         @kestrelmoor/architecture
+/infra/                             @kestrelmoor/platform-infra
+/ops/                               @kestrelmoor/platform-infra
+/docs/adr/                          @kestrelmoor/architecture

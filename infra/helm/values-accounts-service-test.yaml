@@ -1,0 +1,25 @@
+image:
+  repository: europe-west2-docker.pkg.dev/km-shared/retail/accounts-service
+  tag: main
+replicaCount: 1
+serviceAccount: accounts-service
+env:
+  SPRING_PROFILES_ACTIVE: test
+  DB_HOST: kmbank-test.sql.kestrelmoor.internal
+  KAFKA_BOOTSTRAP: kafka-0.test.kestrelmoor.internal:9092
+  SCHEMA_REGISTRY_URL: http://schema-registry.test.kestrelmoor.internal:8081
+  CUSTOMER_SERVICE_URL: http://customer-service.test.kestrelmoor.internal:8080
+  CTG_HOST: ctg.test.kestrelmoor.internal
+secretEnv:
+- name: DB_PASSWORD
+  secret: accounts-db
+  key: password
+- name: LEDGER_REPLICA_PASSWORD
+  secret: ledger-replica
+  key: password
+- name: SERVICE_CLIENT_SECRET
+  secret: accounts-oidc
+  key: client-secret
+probes:
+  liveness: /actuator/health/liveness
+  readiness: /actuator/health/readiness

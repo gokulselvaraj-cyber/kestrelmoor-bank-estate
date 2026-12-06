@@ -1,0 +1,68 @@
+spring:
+  application:
+    name: payments-service
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:5432/kmbank?currentSchema=payments
+    username: ${DB_USER:payments_app}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    schemas: payments
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    properties:
+      schema.registry.url: ${SCHEMA_REGISTRY_URL:http://localhost:8081}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${OIDC_ISSUER:https://login.kestrelmoor.internal/realms/retail}
+
+server:
+  port: 8080
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+
+payments:
+  limits:
+    daily-gbp: 25000
+    single-gbp: 25000
+  review:
+    new-payee-threshold-gbp: 1000
+    always-review-gbp: 5000
+    new-payee-days: 1
+  cut-off: "22:00"
+  duplicate-window-minutes: 10
+  topics:
+    settled: payments.settled
+    failed: payments.failed
+  accounts-service:
+    base-url: ${ACCOUNTS_SERVICE_URL:http://localhost:8082}
+    timeout-ms: 2000
+  clearwater:
+    base-url: https://api.clearwater-payments.example/v3
+    client-id: ${CLEARWATER_CLIENT_ID}
+    api-key: ${CLEARWATER_API_KEY}
+    timeout-ms: 5000
+    max-retries: 2
+  fx:
+    target: fxquotes.northbridge-fx.example:443
+    deadline-ms: 1500
+  export:
+    directory: /export/ledger
+    dataset-name: KM.PAYMENTS.DAILY
+    cron: "0 0 21 * * MON-FRI"

@@ -1,0 +1,66 @@
+asyncapi: 2.6.0
+info:
+  title: Kestrelmoor retail events
+  version: 1.6.0
+servers:
+  production:
+    url: kafka-0.prod.kestrelmoor.internal:9092
+    protocol: kafka
+channels:
+  accounts.opened:
+    description: 'An account was opened. Consumers: notification-consumer, cards-service.'
+    publish:
+      operationId: accountOpened
+      summary: accounts-service publishes
+      message:
+        $ref: '#/components/messages/AccountOpened'
+  payments.settled:
+    description: 'A payment was accepted by Clearwater. Consumer: notification-consumer.'
+    publish:
+      operationId: paymentSettled
+      summary: payments-service publishes
+      message:
+        $ref: '#/components/messages/PaymentSettled'
+  payments.failed:
+    description: 'A payment was rejected or failed. Consumer: notification-consumer.'
+    publish:
+      operationId: paymentFailed
+      summary: payments-service publishes
+      message:
+        $ref: '#/components/messages/PaymentFailed'
+  notifications.dlq:
+    description: Notifications that failed after retries, for replay by digital support.
+    publish:
+      operationId: notificationDeadLetter
+      summary: notification-consumer publishes
+      message:
+        $ref: '#/components/messages/DeadLetter'
+components:
+  messages:
+    AccountOpened:
+      contentType: application/vnd.apache.avro+json
+      payload:
+        $ref: ../avro/AccountOpened.avsc
+    PaymentSettled:
+      contentType: application/vnd.apache.avro+json
+      payload:
+        $ref: ../avro/PaymentSettled.avsc
+    PaymentFailed:
+      contentType: application/vnd.apache.avro+json
+      payload:
+        $ref: ../avro/PaymentFailed.avsc
+    DeadLetter:
+      contentType: application/json
+      payload:
+        type: object
+        properties:
+          sourceTopic:
+            type: string
+          reason:
+            type: string
+          failedAt:
+            type: string
+            format: date-time
+          payload:
+            type: string
+            format: byte

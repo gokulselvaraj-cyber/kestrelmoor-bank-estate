@@ -1,0 +1,169 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-06-02T09:14:00Z",
+    "component": {
+      "type": "application",
+      "name": "payments-service",
+      "version": "3.4.0"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "group": "org.springframework.boot",
+      "name": "spring-boot-starter-web",
+      "version": "2.7.18",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-starter-web@2.7.18"
+    },
+    {
+      "type": "library",
+      "group": "org.springframework.boot",
+      "name": "spring-boot-starter-data-jpa",
+      "version": "2.7.18",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-starter-data-jpa@2.7.18"
+    },
+    {
+      "type": "library",
+      "group": "org.springframework.boot",
+      "name": "spring-boot-starter-validation",
+      "version": "2.7.18",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-starter-validation@2.7.18"
+    },
+    {
+      "type": "library",
+      "group": "org.springframework.boot",
+      "name": "spring-boot-starter-security",
+      "version": "2.7.18",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-starter-security@2.7.18"
+    },
+    {
+      "type": "library",
+      "group": "org.springframework.boot",
+      "name": "spring-boot-starter-oauth2-resource-server",
+      "version": "2.7.18",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-starter-oauth2-resource-server@2.7.18"
+    },
+    {
+      "type": "library",
+      "group": "org.springframework.boot",
+      "name": "spring-boot-starter-actuator",
+      "version": "2.7.18",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-starter-actuator@2.7.18"
+    },
+    {
+      "type": "library",
+      "group": "org.springframework.kafka",
+      "name": "spring-kafka",
+      "version": "2.9.13",
+      "purl": "pkg:maven/org.springframework.kafka/spring-kafka@2.9.13"
+    },
+    {
+      "type": "library",
+      "group": "io.confluent",
+      "name": "kafka-avro-serializer",
+      "version": "7.6.0",
+      "purl": "pkg:maven/io.confluent/kafka-avro-serializer@7.6.0"
+    },
+    {
+      "type": "library",
+      "group": "org.apache.avro",
+      "name": "avro",
+      "version": "1.11.3",
+      "purl": "pkg:maven/org.apache.avro/avro@1.11.3"
+    },
+    {
+      "type": "library",
+      "group": "org.flywaydb",
+      "name": "flyway-core",
+      "version": "8.5.13",
+      "purl": "pkg:maven/org.flywaydb/flyway-core@8.5.13"
+    },
+    {
+      "type": "library",
+      "group": "org.postgresql",
+      "name": "postgresql",
+      "version": "42.6.2",
+      "purl": "pkg:maven/org.postgresql/postgresql@42.6.2"
+    },
+    {
+      "type": "library",
+      "group": "io.micrometer",
+      "name": "micrometer-registry-prometheus",
+      "version": "1.9.17",
+      "purl": "pkg:maven/io.micrometer/micrometer-registry-prometheus@1.9.17"
+    },
+    {
+      "type": "library",
+      "group": "com.fasterxml.jackson.core",
+      "name": "jackson-databind",
+      "version": "2.13.5",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.13.5"
+    },
+    {
+      "type": "library",
+      "group": "org.hibernate.orm",
+      "name": "hibernate-core",
+      "version": "5.6.15.Final",
+      "purl": "pkg:maven/org.hibernate.orm/hibernate-core@5.6.15.Final"
+    },
+    {
+      "type": "library",
+      "group": "org.apache.tomcat.embed",
+      "name": "tomcat-embed-core",
+      "version": "9.0.83",
+      "purl": "pkg:maven/org.apache.tomcat.embed/tomcat-embed-core@9.0.83"
+    },
+    {
+      "type": "library",
+      "group": "org.slf4j",
+      "name": "slf4j-api",
+      "version": "1.7.36",
+      "purl": "pkg:maven/org.slf4j/slf4j-api@1.7.36"
+    },
+    {
+      "type": "library",
+      "group": "ch.qos.logback",
+      "name": "logback-classic",
+      "version": "1.2.13",
+      "purl": "pkg:maven/ch.qos.logback/logback-classic@1.2.13"
+    },
+    {
+      "type": "library",
+      "group": "org.yaml",
+      "name": "snakeyaml",
+      "version": "1.33",
+      "purl": "pkg:maven/org.yaml/snakeyaml@1.33"
+    },
+    {
+      "type": "library",
+      "group": "com.clearwater.payments",
+      "name": "clearwater-sdk",
+      "version": "3.2.0",
+      "purl": "pkg:maven/com.clearwater.payments/clearwater-sdk@3.2.0"
+    },
+    {
+      "type": "library",
+      "group": "io.grpc",
+      "name": "grpc-netty-shaded",
+      "version": "1.54.1",
+      "purl": "pkg:maven/io.grpc/grpc-netty-shaded@1.54.1"
+    },
+    {
+      "type": "library",
+      "group": "io.grpc",
+      "name": "grpc-stub",
+      "version": "1.54.1",
+      "purl": "pkg:maven/io.grpc/grpc-stub@1.54.1"
+    },
+    {
+      "type": "library",
+      "group": "io.grpc",
+      "name": "grpc-protobuf",
+      "version": "1.54.1",
+      "purl": "pkg:maven/io.grpc/grpc-protobuf@1.54.1"
+    }
+  ]
+}

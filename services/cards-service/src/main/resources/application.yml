@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: cards-service
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:5432/kmbank?currentSchema=cards
+    username: ${DB_USER:cards_app}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    schemas: cards
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    consumer:
+      group-id: cards-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: io.confluent.kafka.serializers.KafkaAvroDeserializer
+      properties:
+        specific.avro.reader: true
+        schema.registry.url: ${SCHEMA_REGISTRY_URL:http://localhost:8081}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${OIDC_ISSUER:https://login.kestrelmoor.internal/realms/retail}
+
+server:
+  port: 8080
+
+cards:
+  processor:
+    base-url: https://api.northgate-cards.example/v2
+    programme-id: KMDEBIT01
+    timeout-ms: 4000
+  issue-for-products: CUR,CPL,STU,BUS
+  replacement-delivery-days: 5

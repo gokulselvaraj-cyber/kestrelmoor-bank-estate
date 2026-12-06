@@ -1,0 +1,13 @@
+payments:
+  limits:
+    daily-gbp: 10000
+    single-gbp: 10000
+  accounts-service:
+    base-url: http://accounts-service.prod.kestrelmoor.internal:8080
+    timeout-ms: 1500
+  clearwater:
+    timeout-ms: 4000
+    max-retries: 3
+logging:
+  level:
+    root: INFO

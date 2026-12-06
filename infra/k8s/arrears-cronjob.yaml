@@ -1,0 +1,44 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: arrears-daily
+  namespace: retail
+spec:
+  schedule: 30 6 * * 1-5
+  timeZone: Europe/London
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          serviceAccountName: arrears-batch
+          restartPolicy: Never
+          containers:
+          - name: arrears-daily
+            image: europe-west2-docker.pkg.dev/km-shared/retail/arrears-batch:1.4.0
+            args:
+            - --config
+            - config/arrears.ini
+            env:
+            - name: DB_HOST
+              value: kmbank-prod.sql.kestrelmoor.internal
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: arrears-db
+                  key: password
+            - name: LEDGER_REPLICA_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ledger-replica
+                  key: password
+            volumeMounts:
+            - name: landing
+              mountPath: /landing
+          volumes:
+          - name: landing
+            persistentVolumeClaim:
+              claimName: ledger-landing

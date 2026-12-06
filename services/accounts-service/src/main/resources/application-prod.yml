@@ -1,0 +1,16 @@
+accounts:
+  customer-service:
+    base-url: http://customer-service.prod.kestrelmoor.internal:8080
+    timeout-ms: 1500
+  holds:
+    max-open-per-account: 20
+  ledger:
+    ctg:
+      host: ctg.prod.kestrelmoor.internal
+      server: KMCICSP1
+features:
+  # Replica reads stay off in prod until the reconciliation report is signed off (see ADR-0006).
+  balance-from-replica: false
+logging:
+  level:
+    root: INFO

@@ -1,0 +1,15 @@
+image:
+  repository: europe-west2-docker.pkg.dev/km-shared/retail/notification-consumer
+  tag: main
+replicaCount: 1
+serviceAccount: notification-consumer
+env:
+  APP_ENV: test
+port: 9102
+secretEnv:
+- name: PINGPOST_API_KEY
+  secret: pingpost
+  key: api-key
+probes:
+  liveness: /healthz
+  readiness: /healthz

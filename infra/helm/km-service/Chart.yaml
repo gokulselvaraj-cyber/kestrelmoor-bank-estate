@@ -1,0 +1,6 @@
+apiVersion: v2
+name: km-service
+description: Shared chart for Kestrelmoor services
+type: application
+version: 0.9.3
+appVersion: '1.0'

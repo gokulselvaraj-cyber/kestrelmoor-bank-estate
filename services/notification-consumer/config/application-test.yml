@@ -1,0 +1,13 @@
+kafka:
+  brokers:
+    - kafka-0.test.kestrelmoor.internal:9092
+  schema_registry: http://schema-registry.test.kestrelmoor.internal:8081
+  topics:
+    - accounts.opened
+    - payments.settled
+    - payments.failed
+smtp:
+  host: smtp.test.kestrelmoor.internal
+  port: 587
+customer_service:
+  base_url: http://customer-service.test.kestrelmoor.internal:8080

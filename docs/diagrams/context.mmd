@@ -1,0 +1,19 @@
+flowchart LR
+  customer([Customer]) --> portal[customer-portal]
+  portal --> bff[gateway-bff]
+  bff --> accounts[accounts-service]
+  bff --> payments[payments-service]
+  bff --> customers[customer-service]
+  payments --> accounts
+  payments --> clearwater[(Clearwater Payment Network)]
+  payments --> fx[(Northbridge FX)]
+  accounts --> cics[CICS KMBAL00]
+  accounts -. flag .-> replica[(Oracle ledger replica)]
+  accounts -- accounts.opened --> kafka{{Kafka}}
+  payments -- payments.settled / failed --> kafka
+  kafka --> notify[notification-consumer]
+  kafka --> cards[cards-service]
+  customers --> ai[(AI gateway)]
+  payments -- KM.PAYMENTS.DAILY --> eod[Mainframe EOD]
+  eod -- KMSTMT extract --> statements[statements batch]
+  statements --> gcs[(Statements bucket)]

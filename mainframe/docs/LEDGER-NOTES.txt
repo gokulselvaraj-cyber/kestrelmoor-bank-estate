@@ -1,0 +1,10 @@
+KMLEDGER - NOTES FOR NEW STARTERS (kept by the ledger team)
+
+1. The ledger is the system of record for every balance. The digital platform only holds a copy.
+2. Interest: KMINT01 accrues every business night on actual/365 and pays on the month's last business night.
+   The minimum balance to earn interest on Current Plus is £1.00; below that the rate is nil.
+3. Unarranged buffer: KMPOST01 lets a payment through if it takes the account no more than £50.00
+   past the arranged overdraft. Anything more is rejected with reason R004.
+4. Statement extract runs on the last business day (Control-M job KMSTMT, L1 shifted back on KMWORKDAYS).
+5. KMINT00 is the pre-2019 accrual program. It is still in the load library but nothing calls it.
+6. Reason codes: R001 account not found, R002 closed, R003 blocked, R004 insufficient funds.

@@ -1,0 +1,155 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-06-02T09:14:00Z",
+    "component": {
+      "type": "application",
+      "name": "accounts-service",
+      "version": "2.14.0"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "group": "org.springframework.boot",
+      "name": "spring-boot-starter-web",
+      "version": "3.2.5",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-starter-web@3.2.5"
+    },
+    {
+      "type": "library",
+      "group": "org.springframework.boot",
+      "name": "spring-boot-starter-data-jpa",
+      "version": "3.2.5",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-starter-data-jpa@3.2.5"
+    },
+    {
+      "type": "library",
+      "group": "org.springframework.boot",
+      "name": "spring-boot-starter-validation",
+      "version": "3.2.5",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-starter-validation@3.2.5"
+    },
+    {
+      "type": "library",
+      "group": "org.springframework.boot",
+      "name": "spring-boot-starter-security",
+      "version": "3.2.5",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-starter-security@3.2.5"
+    },
+    {
+      "type": "library",
+      "group": "org.springframework.boot",
+      "name": "spring-boot-starter-oauth2-resource-server",
+      "version": "3.2.5",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-starter-oauth2-resource-server@3.2.5"
+    },
+    {
+      "type": "library",
+      "group": "org.springframework.boot",
+      "name": "spring-boot-starter-actuator",
+      "version": "3.2.5",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-starter-actuator@3.2.5"
+    },
+    {
+      "type": "library",
+      "group": "org.springframework.kafka",
+      "name": "spring-kafka",
+      "version": "3.1.4",
+      "purl": "pkg:maven/org.springframework.kafka/spring-kafka@3.1.4"
+    },
+    {
+      "type": "library",
+      "group": "io.confluent",
+      "name": "kafka-avro-serializer",
+      "version": "7.6.0",
+      "purl": "pkg:maven/io.confluent/kafka-avro-serializer@7.6.0"
+    },
+    {
+      "type": "library",
+      "group": "org.apache.avro",
+      "name": "avro",
+      "version": "1.11.3",
+      "purl": "pkg:maven/org.apache.avro/avro@1.11.3"
+    },
+    {
+      "type": "library",
+      "group": "org.flywaydb",
+      "name": "flyway-core",
+      "version": "9.22.3",
+      "purl": "pkg:maven/org.flywaydb/flyway-core@9.22.3"
+    },
+    {
+      "type": "library",
+      "group": "org.postgresql",
+      "name": "postgresql",
+      "version": "42.6.2",
+      "purl": "pkg:maven/org.postgresql/postgresql@42.6.2"
+    },
+    {
+      "type": "library",
+      "group": "io.micrometer",
+      "name": "micrometer-registry-prometheus",
+      "version": "1.12.5",
+      "purl": "pkg:maven/io.micrometer/micrometer-registry-prometheus@1.12.5"
+    },
+    {
+      "type": "library",
+      "group": "com.fasterxml.jackson.core",
+      "name": "jackson-databind",
+      "version": "2.15.4",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.15.4"
+    },
+    {
+      "type": "library",
+      "group": "org.hibernate.orm",
+      "name": "hibernate-core",
+      "version": "6.4.4.Final",
+      "purl": "pkg:maven/org.hibernate.orm/hibernate-core@6.4.4.Final"
+    },
+    {
+      "type": "library",
+      "group": "org.apache.tomcat.embed",
+      "name": "tomcat-embed-core",
+      "version": "10.1.20",
+      "purl": "pkg:maven/org.apache.tomcat.embed/tomcat-embed-core@10.1.20"
+    },
+    {
+      "type": "library",
+      "group": "org.slf4j",
+      "name": "slf4j-api",
+      "version": "2.0.13",
+      "purl": "pkg:maven/org.slf4j/slf4j-api@2.0.13"
+    },
+    {
+      "type": "library",
+      "group": "ch.qos.logback",
+      "name": "logback-classic",
+      "version": "1.4.14",
+      "purl": "pkg:maven/ch.qos.logback/logback-classic@1.4.14"
+    },
+    {
+      "type": "library",
+      "group": "org.yaml",
+      "name": "snakeyaml",
+      "version": "2.2",
+      "purl": "pkg:maven/org.yaml/snakeyaml@2.2"
+    },
+    {
+      "type": "library",
+      "group": "com.ibm.ctg",
+      "name": "ctgclient",
+      "version": "9.3.0",
+      "purl": "pkg:maven/com.ibm.ctg/ctgclient@9.3.0"
+    },
+    {
+      "type": "library",
+      "group": "com.oracle.database.jdbc",
+      "name": "ojdbc11",
+      "version": "23.3.0.23.09",
+      "purl": "pkg:maven/com.oracle.database.jdbc/ojdbc11@23.3.0.23.09"
+    }
+  ]
+}

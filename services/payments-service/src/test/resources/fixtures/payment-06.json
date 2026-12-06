@@ -1,0 +1,10 @@
+{
+  "accountId": "KMA-0000000006",
+  "payeeId": "00000000-0000-4000-8000-000000000006",
+  "payeeName": "Ruth Ingleby",
+  "amount": 7284.73,
+  "currency": "EUR",
+  "reference": "TEST REF 06",
+  "idempotencyKey": "fixture-06",
+  "confirmedDuplicate": false
+}

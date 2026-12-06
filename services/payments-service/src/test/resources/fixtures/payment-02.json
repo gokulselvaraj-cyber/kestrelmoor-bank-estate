@@ -1,0 +1,10 @@
+{
+  "accountId": "KMA-0000000002",
+  "payeeId": "00000000-0000-4000-8000-000000000002",
+  "payeeName": "Tobias Marr",
+  "amount": 631.67,
+  "currency": "GBP",
+  "reference": "TEST REF 02",
+  "idempotencyKey": "fixture-02",
+  "confirmedDuplicate": false
+}

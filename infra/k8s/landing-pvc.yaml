@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ledger-landing
+  namespace: retail
+spec:
+  accessModes:
+  - ReadWriteMany
+  storageClassName: filestore-standard
+  resources:
+    requests:
+      storage: 100Gi

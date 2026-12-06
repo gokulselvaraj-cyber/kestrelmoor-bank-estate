@@ -1,0 +1,20 @@
+[project]
+name = "km-statements"
+version = "2.3.1"
+description = "Monthly customer statements from the ledger extract"
+requires-python = ">=3.12"
+dependencies = [
+    "Jinja2==3.1.4",
+    "weasyprint==62.1",
+    "psycopg[binary]==3.1.19",
+    "google-cloud-storage==2.16.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest==8.2.0"]
+
+[project.scripts]
+km-statements = "km_statements.__main__:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

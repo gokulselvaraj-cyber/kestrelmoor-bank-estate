@@ -1,0 +1,66 @@
+spring:
+  application:
+    name: accounts-service
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:5432/kmbank?currentSchema=accounts
+    username: ${DB_USER:accounts_app}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    schemas: accounts
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    properties:
+      schema.registry.url: ${SCHEMA_REGISTRY_URL:http://localhost:8081}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
+      acks: all
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${OIDC_ISSUER:https://login.kestrelmoor.internal/realms/retail}
+
+server:
+  port: 8080
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+accounts:
+  topics:
+    opened: accounts.opened
+  customer-service:
+    base-url: ${CUSTOMER_SERVICE_URL:http://localhost:8083}
+    timeout-ms: 2000
+  holds:
+    default-expiry-hours: 72
+    max-open-per-account: 25
+  ledger:
+    ctg:
+      host: ${CTG_HOST:ctg.kestrelmoor.internal}
+      port: 2006
+      server: KMCICSP1
+      program: KMBAL00
+      transaction: KMBI
+      timeout-ms: 3000
+    replica:
+      url: ${LEDGER_REPLICA_URL:jdbc:oracle:thin:@//ledger-replica.kestrelmoor.internal:1521/LEDGERRO}
+      username: ${LEDGER_REPLICA_USER:ledger_ro}
+      password: ${LEDGER_REPLICA_PASSWORD}
+
+features:
+  balance-from-replica: false
+  interest-preview: true

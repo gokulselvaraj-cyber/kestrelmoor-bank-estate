@@ -1,0 +1,12 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: kmledger
+  description: Core ledger (COBOL, CICS, batch)
+  annotations:
+    gitlab.com/project-slug: kestrelmoor/retail-platform
+spec:
+  type: system
+  lifecycle: production
+  owner: team-mainframe-ledger
+  system: retail-banking

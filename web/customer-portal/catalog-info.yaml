@@ -1,0 +1,12 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: customer-portal
+  description: Online banking web app
+  annotations:
+    gitlab.com/project-slug: kestrelmoor/retail-platform
+spec:
+  type: website
+  lifecycle: production
+  owner: team-digital
+  system: retail-banking

@@ -1,0 +1,39 @@
+{
+  "type": "record",
+  "name": "PaymentSettled",
+  "namespace": "com.kestrelmoor.events",
+  "doc": "PaymentSettled event. Key: accountId.",
+  "fields": [
+    {
+      "name": "paymentId",
+      "type": "string"
+    },
+    {
+      "name": "accountId",
+      "type": "string"
+    },
+    {
+      "name": "partyId",
+      "type": "string"
+    },
+    {
+      "name": "amountMinor",
+      "type": "long"
+    },
+    {
+      "name": "currency",
+      "type": "string"
+    },
+    {
+      "name": "reference",
+      "type": "string"
+    },
+    {
+      "name": "settledAt",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      }
+    }
+  ]
+}

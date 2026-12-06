@@ -1,0 +1,17 @@
+image:
+  repository: europe-west2-docker.pkg.dev/km-shared/retail/cards-service
+  tag: main
+replicaCount: 1
+serviceAccount: cards-service
+env:
+  SPRING_PROFILES_ACTIVE: test
+  DB_HOST: kmbank-test.sql.kestrelmoor.internal
+  KAFKA_BOOTSTRAP: kafka-0.test.kestrelmoor.internal:9092
+  SCHEMA_REGISTRY_URL: http://schema-registry.test.kestrelmoor.internal:8081
+secretEnv:
+- name: DB_PASSWORD
+  secret: cards-db
+  key: password
+probes:
+  liveness: /actuator/health/liveness
+  readiness: /actuator/health/readiness

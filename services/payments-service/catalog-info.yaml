@@ -1,0 +1,16 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: payments-service
+  description: Outbound payments, limits and fraud review
+  annotations:
+    gitlab.com/project-slug: kestrelmoor/retail-platform
+spec:
+  type: service
+  lifecycle: production
+  owner: team-cards
+  system: retail-banking
+  providesApis:
+  - payments-api
+  consumesApis:
+  - accounts-api

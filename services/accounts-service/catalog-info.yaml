@@ -1,0 +1,17 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: accounts-service
+  description: Accounts, balances, holds and standing orders
+  annotations:
+    gitlab.com/project-slug: kestrelmoor/retail-platform
+spec:
+  type: service
+  lifecycle: production
+  owner: team-accounts-core
+  system: retail-banking
+  providesApis:
+  - accounts-api
+  consumesApis:
+  - payments-api
+  - customer-api

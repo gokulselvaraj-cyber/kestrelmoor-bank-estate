@@ -1,0 +1,20 @@
+groups:
+- name: accounts
+  rules:
+  - alert: LedgerBalanceUnavailable
+    expr: sum(rate(http_server_requests_seconds_count{app="accounts-service",uri="/v1/accounts/{accountId}/balance",status="503"}[5m]))
+      > 0.5
+    for: 5m
+    labels:
+      severity: page
+    annotations:
+      summary: 'Balance enquiries failing: CICS or replica down'
+      runbook: ops/runbooks/ledger-balance.md
+  - alert: HoldsNotReleased
+    expr: max(kestrelmoor_accounts_expired_open_holds) > 0
+    for: 1h
+    labels:
+      severity: ticket
+    annotations:
+      summary: Expired holds still counting against balances
+      runbook: ops/runbooks/ledger-balance.md

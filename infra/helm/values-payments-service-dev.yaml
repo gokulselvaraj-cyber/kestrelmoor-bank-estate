@@ -1,0 +1,24 @@
+image:
+  repository: europe-west2-docker.pkg.dev/km-shared/retail/payments-service
+  tag: main
+replicaCount: 1
+serviceAccount: payments-service
+env:
+  SPRING_PROFILES_ACTIVE: dev
+  DB_HOST: kmbank-dev.sql.kestrelmoor.internal
+  KAFKA_BOOTSTRAP: kafka-0.dev.kestrelmoor.internal:9092
+  SCHEMA_REGISTRY_URL: http://schema-registry.dev.kestrelmoor.internal:8081
+  ACCOUNTS_SERVICE_URL: http://accounts-service.dev.kestrelmoor.internal:8080
+secretEnv:
+- name: DB_PASSWORD
+  secret: payments-db
+  key: password
+- name: CLEARWATER_CLIENT_ID
+  secret: clearwater
+  key: client-id
+- name: CLEARWATER_API_KEY
+  secret: clearwater
+  key: api-key
+probes:
+  liveness: /actuator/health/liveness
+  readiness: /actuator/health/readiness

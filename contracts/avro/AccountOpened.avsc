@@ -1,0 +1,31 @@
+{
+  "type": "record",
+  "name": "AccountOpened",
+  "namespace": "com.kestrelmoor.events",
+  "doc": "AccountOpened event. Key: accountId.",
+  "fields": [
+    {
+      "name": "accountId",
+      "type": "string"
+    },
+    {
+      "name": "partyId",
+      "type": "string"
+    },
+    {
+      "name": "productCode",
+      "type": "string"
+    },
+    {
+      "name": "sortCode",
+      "type": "string"
+    },
+    {
+      "name": "openedAt",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+-- One-off fee adjustment run for the March 2024 overdraft refund exercise (CASE REF REM-2024-03).
+-- Kept for audit. Do not run again.
+DECLARE
+  CURSOR c_refunds IS
+    SELECT SORT_CODE, ACCOUNT_NUMBER, SUM(AMOUNT) AS FEES
+      FROM LEDGER.TXN_HISTORY
+     WHERE TXN_TYPE = 'FE'
+       AND DESCRIPTION LIKE 'UNARRANGED OD%'
+       AND POST_DATE BETWEEN DATE '2023-10-01' AND DATE '2024-02-29'
+     GROUP BY SORT_CODE, ACCOUNT_NUMBER;
+  l_count PLS_INTEGER := 0;
+BEGIN
+  FOR r IN c_refunds LOOP
+    INSERT INTO LEDGER.FEE_LOG (TARIFF_CODE, PRODUCT_CODE, BASE_AMOUNT, FEE_AMOUNT)
+    VALUES ('RF01', 'CUR', 0, -r.FEES);
+    l_count := l_count + 1;
+  END LOOP;
+  DBMS_OUTPUT.PUT_LINE('REFUND ROWS ' || l_count);
+  COMMIT;
+END;
+/

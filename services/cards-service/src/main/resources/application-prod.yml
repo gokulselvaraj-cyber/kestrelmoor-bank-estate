@@ -1,0 +1,6 @@
+cards:
+  processor:
+    timeout-ms: 3000
+logging:
+  level:
+    root: INFO

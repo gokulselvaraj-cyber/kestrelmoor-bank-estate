@@ -1,0 +1,14 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: cards-service
+  description: Debit cards
+  annotations:
+    gitlab.com/project-slug: kestrelmoor/retail-platform
+spec:
+  type: service
+  lifecycle: production
+  owner: team-cards
+  system: retail-banking
+  providesApis:
+  - cards-api

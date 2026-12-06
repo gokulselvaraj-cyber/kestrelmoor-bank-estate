@@ -1,0 +1,21 @@
+kafka:
+  brokers:
+    - localhost:9092
+  group_id: notification-consumer
+  schema_registry: http://localhost:8081
+  topics:
+    - accounts.opened
+    - payments.settled
+    - payments.failed
+smtp:
+  host: localhost
+  port: 1025
+  from: "Kestrelmoor Bank <no-reply@kestrelmoor.example>"
+sms:
+  base_url: https://api.pingpost.example/v2
+  sender_id: KESTRELMOOR
+  api_key_env: PINGPOST_API_KEY
+customer_service:
+  base_url: http://localhost:8083
+  timeout_ms: 2000
+metrics_addr: ":9102"

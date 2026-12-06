@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <title>Statement {{ stmt.period_start }} to {{ stmt.period_end }}</title>
+  <style>
+    body { font-family: Arial, sans-serif; font-size: 10pt; }
+    .address { margin-top: 30mm; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8mm; }
+    th, td { padding: 2mm; border-bottom: 0.2mm solid #ccc; }
+    td.num { text-align: right; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>Kestrelmoor Bank</strong><br>
+    Sort code {{ stmt.sort_code[:2] }}-{{ stmt.sort_code[2:4] }}-{{ stmt.sort_code[4:] }},
+    account {{ stmt.account_number }}
+  </header>
+  <div class="address">
+    {{ address.name }}<br>
+    {% for line in address.lines %}{{ line }}<br>{% endfor %}
+  </div>
+  <p>Statement for {{ stmt.period_start.strftime('%d %B %Y') }} to {{ stmt.period_end.strftime('%d %B %Y') }}</p>
+  <table>
+    <thead>
+      <tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th>Balance</th></tr>
+    </thead>
+    <tbody>
+      <tr><td></td><td>Opening balance</td><td></td><td></td><td class="num">{{ stmt.opening_balance | gbp }}</td></tr>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r.date.strftime('%d %b') }}</td>
+        <td>{{ r.description }}</td>
+        <td>{{ r.category }}</td>
+        <td class="num">{{ r.amount | gbp }}</td>
+        <td class="num">{{ r.balance | gbp }}</td>
+      </tr>
+      {% endfor %}
+      <tr><td></td><td>Closing balance</td><td></td><td></td><td class="num">{{ stmt.closing_balance | gbp }}</td></tr>
+    </tbody>
+  </table>
+  {% if stmt.interest_paid > 0 %}
+  <p>Interest paid this month: {{ stmt.interest_paid | gbp }} (gross)</p>
+  {% endif %}
+  <footer>
+    Kestrelmoor Bank plc is covered by the Financial Services Compensation Scheme.
+  </footer>
+</body>
+</html>

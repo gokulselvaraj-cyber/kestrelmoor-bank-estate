@@ -1,0 +1,171 @@
+stages:
+- build
+- test
+- scan
+- package
+- deploy-dev
+- deploy-test
+- deploy-prod
+variables:
+  MAVEN_OPTS: -Dmaven.repo.local=.m2/repository
+  REGISTRY: europe-west2-docker.pkg.dev/km-shared/retail
+default:
+  interruptible: true
+build:accounts-service:
+  stage: build
+  image: maven:3.9-eclipse-temurin-17
+  script:
+  - cd services/accounts-service
+  - mvn -B -q -DskipTests package
+  rules:
+  - changes:
+    - services/accounts-service/**/*
+    - contracts/**/*
+  artifacts:
+    paths:
+    - services/accounts-service/target/*.jar
+    expire_in: 1 day
+test:accounts-service:
+  stage: test
+  image: maven:3.9-eclipse-temurin-17
+  needs:
+  - build:accounts-service
+  script:
+  - cd services/accounts-service
+  - mvn -B verify
+  artifacts:
+    reports:
+      junit: services/accounts-service/target/surefire-reports/*.xml
+build:payments-service:
+  stage: build
+  image: maven:3.9-eclipse-temurin-17
+  script:
+  - cd services/payments-service
+  - mvn -B -q -DskipTests package
+  rules:
+  - changes:
+    - services/payments-service/**/*
+    - contracts/**/*
+  artifacts:
+    paths:
+    - services/payments-service/target/*.jar
+    expire_in: 1 day
+test:payments-service:
+  stage: test
+  image: maven:3.9-eclipse-temurin-17
+  needs:
+  - build:payments-service
+  script:
+  - cd services/payments-service
+  - mvn -B verify
+  artifacts:
+    reports:
+      junit: services/payments-service/target/surefire-reports/*.xml
+build:cards-service:
+  stage: build
+  image: gradle:8.7-jdk17
+  script:
+  - cd services/cards-service
+  - gradle --no-daemon build
+  rules:
+  - changes:
+    - services/cards-service/**/*
+build:customer-service:
+  stage: build
+  image: mcr.microsoft.com/dotnet/sdk:8.0
+  script:
+  - cd services/customer-service
+  - dotnet build src/Kestrelmoor.Customer/Kestrelmoor.Customer.csproj -c Release
+  rules:
+  - changes:
+    - services/customer-service/**/*
+test:notification-consumer:
+  stage: test
+  image: golang:1.22
+  script:
+  - cd services/notification-consumer
+  - go vet ./...
+  - go test ./...
+  rules:
+  - changes:
+    - services/notification-consumer/**/*
+test:web:
+  stage: test
+  image: node:20
+  script:
+  - cd web/gateway-bff && npm install && npm test
+  - cd ../customer-portal && npm install && npm test
+  rules:
+  - changes:
+    - web/**/*
+test:batch:
+  stage: test
+  image: python:3.12
+  script:
+  - pip install pytest
+  - cd batch/statements && PYTHONPATH=. pytest -q
+  - cd ../arrears && PYTHONPATH=. pytest -q
+  rules:
+  - changes:
+    - batch/**/*
+scan:secrets:
+  stage: scan
+  image:
+    name: zricethezav/gitleaks:v8.18.2
+    entrypoint:
+    - ''
+  script:
+  - gitleaks detect --source . --no-banner --redact
+scan:sonar:
+  stage: scan
+  image: sonarsource/sonar-scanner-cli:5
+  script:
+  - sonar-scanner -Dsonar.projectKey=kestrelmoor-retail
+  allow_failure: true
+package:images:
+  stage: package
+  image: gcr.io/kaniko-project/executor:debug
+  script:
+  - for d in services/* web/gateway-bff web/customer-portal batch/*; do /kaniko/executor --context $d --destination
+    $REGISTRY/$(basename $d):$CI_COMMIT_SHORT_SHA; done
+  rules:
+  - if: $CI_COMMIT_BRANCH == "main"
+deploy-dev:
+  stage: deploy-dev
+  image: europe-west2-docker.pkg.dev/km-shared/tools/deployer:3
+  environment:
+    name: dev
+  script:
+  - for s in accounts-service payments-service customer-service cards-service notification-consumer gateway-bff
+    customer-portal; do scripts/deploy.sh $s dev $CI_COMMIT_SHORT_SHA; done
+  - scripts/smoke-test.sh dev
+  rules:
+  - if: $CI_COMMIT_BRANCH == "main"
+    when: on_success
+deploy-test:
+  stage: deploy-test
+  image: europe-west2-docker.pkg.dev/km-shared/tools/deployer:3
+  environment:
+    name: test
+  script:
+  - for s in accounts-service payments-service customer-service cards-service notification-consumer gateway-bff
+    customer-portal; do scripts/deploy.sh $s test $CI_COMMIT_SHORT_SHA; done
+  - scripts/smoke-test.sh test
+  rules:
+  - if: $CI_COMMIT_BRANCH == "main"
+    when: manual
+deploy-prod:
+  stage: deploy-prod
+  image: europe-west2-docker.pkg.dev/km-shared/tools/deployer:3
+  environment:
+    name: prod
+  script:
+  - for s in accounts-service payments-service customer-service cards-service notification-consumer gateway-bff
+    customer-portal; do scripts/deploy.sh $s prod $CI_COMMIT_SHORT_SHA; done
+  - scripts/smoke-test.sh prod
+  rules:
+  - if: $CI_COMMIT_BRANCH == "main"
+    when: manual
+  needs:
+  - deploy-test
+  resource_group: prod

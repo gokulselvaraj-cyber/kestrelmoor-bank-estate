@@ -1,0 +1,538 @@
+openapi: 3.0.3
+info:
+  title: Kestrelmoor customer-service
+  version: 1.22.0
+  description: Customer records, KYC, legal holds, consents and complaints.
+servers:
+- url: http://customer-service.prod.kestrelmoor.internal:8080
+  description: production
+paths:
+  /v1/customers:
+    post:
+      operationId: createCustomer
+      summary: Create a customer and run KYC
+      tags:
+      - customers
+      security:
+      - bearerAuth:
+        - customers.write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCustomerRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+        '400':
+          $ref: '#/components/responses/E400'
+    get:
+      operationId: searchCustomers
+      summary: Branch search by surname and postcode (staff)
+      tags:
+      - customers
+      security:
+      - bearerAuth:
+        - staff.search
+      parameters:
+      - name: surname
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: postcode
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SearchHit'
+        '400':
+          $ref: '#/components/responses/E400'
+  /v1/customers/{customerId}:
+    get:
+      operationId: getCustomer
+      summary: One customer
+      tags:
+      - customers
+      security:
+      - bearerAuth:
+        - customers.read
+      parameters:
+      - &id001
+        name: customerId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^KMC-\d{8}$
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+        '404':
+          $ref: '#/components/responses/E404'
+  /v1/customers/{customerId}/kyc:
+    get:
+      operationId: getKyc
+      summary: KYC status
+      tags:
+      - customers
+      security:
+      - bearerAuth:
+        - customers.read
+      parameters:
+      - *id001
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Kyc'
+        '404':
+          $ref: '#/components/responses/E404'
+  /v1/customers/{customerId}/address:
+    put:
+      operationId: changeAddress
+      summary: Move the customer to a new address
+      tags:
+      - customers
+      security:
+      - bearerAuth:
+        - customers.write
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressChange'
+      responses:
+        '204':
+          description: No content
+        '400':
+          $ref: '#/components/responses/E400'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+  /v1/customers/{customerId}/holds:
+    post:
+      operationId: placeLegalHold
+      summary: Place a legal hold on the record
+      tags:
+      - legal-holds
+      security:
+      - bearerAuth:
+        - customers.write
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlaceHoldRequest'
+      responses:
+        '201':
+          description: Created
+        '404':
+          $ref: '#/components/responses/E404'
+  /v1/customers/{customerId}/holds/{holdId}:
+    delete:
+      operationId: liftLegalHold
+      summary: Lift a legal hold
+      tags:
+      - legal-holds
+      security:
+      - bearerAuth:
+        - customers.write
+      parameters:
+      - *id001
+      - name: holdId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: No content
+        '404':
+          $ref: '#/components/responses/E404'
+  /v1/customers/{customerId}/consents:
+    get:
+      operationId: getConsents
+      summary: Current marketing consents
+      tags:
+      - consents
+      security:
+      - bearerAuth:
+        - customers.read
+      parameters:
+      - *id001
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Consent'
+        '404':
+          $ref: '#/components/responses/E404'
+    put:
+      operationId: setConsent
+      summary: Grant or withdraw one consent
+      tags:
+      - consents
+      security:
+      - bearerAuth:
+        - customers.write
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetConsent'
+      responses:
+        '204':
+          description: No content
+        '404':
+          $ref: '#/components/responses/E404'
+  /v1/customers/{customerId}/complaints:
+    get:
+      operationId: listComplaints
+      summary: Complaints for a customer
+      tags:
+      - complaints
+      security:
+      - bearerAuth:
+        - customers.read
+      parameters:
+      - *id001
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Complaint'
+        '404':
+          $ref: '#/components/responses/E404'
+    post:
+      operationId: logComplaint
+      summary: Log a complaint
+      tags:
+      - complaints
+      security:
+      - bearerAuth:
+        - complaints.write
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LogComplaint'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
+        '400':
+          $ref: '#/components/responses/E400'
+        '404':
+          $ref: '#/components/responses/E404'
+  /v1/complaints/{complaintId}/summary:
+    post:
+      operationId: summariseComplaint
+      summary: Write an AI summary for the complaints handler
+      tags:
+      - complaints
+      security:
+      - bearerAuth:
+        - complaints.write
+      parameters:
+      - name: complaintId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComplaintSummary'
+        '404':
+          $ref: '#/components/responses/E404'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    E400:
+      description: Request not valid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E403:
+      description: Not allowed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E404:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E409:
+      description: Conflict with the current state
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E422:
+      description: Business rule refused the request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E503:
+      description: A downstream system is unavailable
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        traceId:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+      required:
+      - code
+    CreateCustomerRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        dateOfBirth:
+          type: string
+          format: date
+        nationalInsuranceNumber:
+          type: string
+          example: QQ123456C
+        email:
+          type: string
+          format: email
+        mobilePhone:
+          type: string
+        postcode:
+          type: string
+        buildingNumber:
+          type: string
+      required:
+      - title
+      - firstName
+      - lastName
+      - dateOfBirth
+      - nationalInsuranceNumber
+      - email
+      - mobilePhone
+      - postcode
+      - buildingNumber
+    Customer:
+      type: object
+      properties:
+        customerId:
+          type: string
+        fullName:
+          type: string
+        dateOfBirth:
+          type: string
+          format: date
+        email:
+          type: string
+        mobilePhone:
+          type: string
+        address:
+          $ref: '#/components/schemas/Address'
+        kycStatus:
+          type: string
+        underLegalHold: &id002
+          type: boolean
+    Address:
+      type: object
+      properties:
+        line1:
+          type: string
+        line2:
+          type: string
+        town:
+          type: string
+        postcode:
+          type: string
+        country:
+          type: string
+    Kyc:
+      type: object
+      properties:
+        customerId:
+          type: string
+        status:
+          type: string
+          enum:
+          - NOTSTARTED
+          - PASSED
+          - REFERRED
+          - FAILED
+        checkedAt:
+          type: string
+          format: date-time
+    AddressChange:
+      type: object
+      properties:
+        postcode:
+          type: string
+        buildingNumber:
+          type: string
+        movedOn:
+          type: string
+          format: date
+      required:
+      - postcode
+      - buildingNumber
+      - movedOn
+    PlaceHoldRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          enum:
+          - Litigation
+          - RegulatorRequest
+          - FraudInvestigation
+          - Bereavement
+        caseRef:
+          type: string
+      required:
+      - reason
+      - caseRef
+    Consent:
+      type: object
+      properties:
+        channel:
+          type: string
+        granted: *id002
+        recordedAt:
+          type: string
+          format: date-time
+    SetConsent:
+      type: object
+      properties:
+        channel:
+          type: string
+          enum:
+          - Email
+          - Sms
+          - Post
+          - Phone
+        granted: *id002
+      required:
+      - channel
+      - granted
+    LogComplaint:
+      type: object
+      properties:
+        channel:
+          type: string
+        category:
+          type: string
+        text:
+          type: string
+          maxLength: 8000
+      required:
+      - channel
+      - category
+      - text
+    Complaint:
+      type: object
+      properties:
+        complaintId:
+          type: string
+        category:
+          type: string
+        channel:
+          type: string
+        receivedAt:
+          type: string
+          format: date-time
+        finalResponseDue:
+          type: string
+          format: date
+        summarised: *id002
+    ComplaintSummary:
+      type: object
+      properties:
+        complaintId:
+          type: string
+        summary:
+          type: string
+        finalResponseDue:
+          type: string
+          format: date
+    SearchHit:
+      type: object
+      properties:
+        customerId:
+          type: string
+        fullName:
+          type: string
+        postcode:
+          type: string
+        birthYear:
+          type: integer

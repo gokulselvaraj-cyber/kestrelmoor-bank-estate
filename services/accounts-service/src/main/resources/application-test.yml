@@ -1,0 +1,9 @@
+accounts:
+  customer-service:
+    base-url: http://customer-service.test.kestrelmoor.internal:8080
+  ledger:
+    ctg:
+      host: ctg-test.kestrelmoor.internal
+      server: KMCICST1
+features:
+  balance-from-replica: true

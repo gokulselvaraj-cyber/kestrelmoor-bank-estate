@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+// Northbridge FX quote service. Firm quotes are valid for 30 seconds.
+package northbridge.fx.v1;
+
+option java_multiple_files = true;
+option java_package = "com.northbridge.fx.v1";
+
+service FxQuoteService {
+  rpc GetQuote (QuoteRequest) returns (Quote);
+  rpc ListCurrencies (ListCurrenciesRequest) returns (ListCurrenciesResponse);
+}
+
+message QuoteRequest {
+  string sell_currency = 1;
+  string buy_currency = 2;
+  int64 buy_amount_minor = 3;
+  string client_ref = 4;
+}
+
+message Quote {
+  string quote_id = 1;
+  string rate = 2;
+  int64 sell_amount_minor = 3;
+  int64 expires_at_epoch_ms = 4;
+}
+
+message ListCurrenciesRequest {}
+
+message ListCurrenciesResponse {
+  repeated string currencies = 1;
+}

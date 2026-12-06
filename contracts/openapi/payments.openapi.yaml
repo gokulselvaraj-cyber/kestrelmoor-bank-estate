@@ -1,0 +1,327 @@
+openapi: 3.0.3
+info:
+  title: Kestrelmoor payments-service
+  version: 3.8.2
+  description: Outbound payments. Limits, review rules, funds holds and submission to Clearwater.
+servers:
+- url: http://payments-service.prod.kestrelmoor.internal:8080
+  description: production
+paths:
+  /v1/payments:
+    post:
+      operationId: createPayment
+      summary: Make a payment
+      tags:
+      - payments
+      security:
+      - bearerAuth:
+        - payments.write
+      description: Idempotent on (party, idempotencyKey). A payment may come back with status REVIEW when fraud
+        rules need a person to look at it.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePaymentRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '400':
+          $ref: '#/components/responses/E400'
+        '403':
+          $ref: '#/components/responses/E403'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+    get:
+      operationId: listPayments
+      summary: Latest 50 payments on an account
+      tags:
+      - payments
+      security:
+      - bearerAuth:
+        - payments.read
+      parameters:
+      - name: accountId
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Payment'
+        '400':
+          $ref: '#/components/responses/E400'
+  /v1/payments/{paymentId}:
+    get:
+      operationId: getPayment
+      summary: One payment
+      tags:
+      - payments
+      security:
+      - bearerAuth:
+        - payments.read
+      parameters:
+      - &id001
+        name: paymentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '404':
+          $ref: '#/components/responses/E404'
+    delete:
+      operationId: cancelPayment
+      summary: Cancel a payment that has not been sent yet
+      tags:
+      - payments
+      security:
+      - bearerAuth:
+        - payments.write
+      description: Only payments in status RECEIVED or REVIEW can be cancelled.
+      parameters:
+      - *id001
+      responses:
+        '204':
+          description: No content
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+  /v1/payees:
+    get:
+      operationId: listPayees
+      summary: The caller's payees
+      tags:
+      - payees
+      security:
+      - bearerAuth:
+        - payments.read
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Payee'
+  /v1/reviews:
+    get:
+      operationId: reviewQueue
+      summary: Payments waiting for fraud review (staff)
+      tags:
+      - reviews
+      security:
+      - bearerAuth:
+        - payments.review
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Payment'
+        '403':
+          $ref: '#/components/responses/E403'
+  /v1/reviews/{paymentId}:
+    post:
+      operationId: decideReview
+      summary: Approve or reject a payment in review (staff)
+      tags:
+      - reviews
+      security:
+      - bearerAuth:
+        - payments.review
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewDecision'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    E400:
+      description: Request not valid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E403:
+      description: Not allowed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E404:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E409:
+      description: Conflict with the current state
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E422:
+      description: Business rule refused the request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E503:
+      description: A downstream system is unavailable
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        traceId:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+      required:
+      - code
+    CreatePaymentRequest:
+      type: object
+      properties:
+        accountId:
+          type: string
+        payeeId:
+          type: string
+          format: uuid
+        amount:
+          type: number
+          minimum: 0.01
+        currency:
+          type: string
+          enum:
+          - GBP
+          - EUR
+          - USD
+        reference:
+          type: string
+          maxLength: 18
+        idempotencyKey:
+          type: string
+          maxLength: 64
+        confirmedDuplicate:
+          type: boolean
+      required:
+      - accountId
+      - payeeId
+      - amount
+      - currency
+      - reference
+      - idempotencyKey
+    Payment:
+      type: object
+      properties:
+        paymentId:
+          type: string
+          format: uuid
+        accountId:
+          type: string
+        payeeId:
+          type: string
+          format: uuid
+        amount:
+          type: number
+        currency:
+          type: string
+        reference:
+          type: string
+        status:
+          type: string
+          enum:
+          - RECEIVED
+          - REVIEW
+          - PENDING
+          - SETTLED
+          - REJECTED
+          - FAILED
+        reasonCode:
+          type: string
+        valueDate:
+          type: string
+          format: date
+        createdAt:
+          type: string
+          format: date-time
+    Payee:
+      type: object
+      properties:
+        payeeId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        sortCode:
+          type: string
+        accountNumber:
+          type: string
+    ReviewDecision:
+      type: object
+      properties:
+        outcome:
+          type: string
+          enum:
+          - APPROVE
+          - REJECT
+        note:
+          type: string
+          maxLength: 500
+      required:
+      - outcome

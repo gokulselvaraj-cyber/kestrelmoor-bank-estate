@@ -1,0 +1,9 @@
+image:
+  repository: europe-west2-docker.pkg.dev/km-shared/retail/customer-portal
+  tag: main
+replicaCount: 1
+serviceAccount: customer-portal
+env: {}
+probes:
+  liveness: /
+  readiness: /

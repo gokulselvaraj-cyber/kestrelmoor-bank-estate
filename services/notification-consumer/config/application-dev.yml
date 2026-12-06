@@ -1,0 +1,13 @@
+kafka:
+  brokers:
+    - kafka-0.dev.kestrelmoor.internal:9092
+  schema_registry: http://schema-registry.dev.kestrelmoor.internal:8081
+  topics:
+    - accounts.opened
+    - payments.settled
+    - payments.failed
+smtp:
+  host: mailhog.dev.kestrelmoor.internal
+  port: 1025
+customer_service:
+  base_url: http://customer-service.dev.kestrelmoor.internal:8080

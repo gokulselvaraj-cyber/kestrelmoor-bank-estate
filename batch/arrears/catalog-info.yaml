@@ -1,0 +1,12 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: arrears-batch
+  description: Daily arrears cases for collections
+  annotations:
+    gitlab.com/project-slug: kestrelmoor/retail-platform
+spec:
+  type: batch
+  lifecycle: production
+  owner: team-collections
+  system: retail-banking

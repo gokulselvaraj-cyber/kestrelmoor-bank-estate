@@ -1,0 +1,10 @@
+{
+  "accountId": "KMA-0000000005",
+  "payeeId": "00000000-0000-4000-8000-000000000005",
+  "payeeName": "Mei Calloway",
+  "amount": 2865.81,
+  "currency": "GBP",
+  "reference": "TEST REF 05",
+  "idempotencyKey": "fixture-05",
+  "confirmedDuplicate": false
+}

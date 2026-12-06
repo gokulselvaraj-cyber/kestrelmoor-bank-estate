@@ -1,0 +1,10 @@
+{
+  "accountId": "KMA-0000000001",
+  "payeeId": "00000000-0000-4000-8000-000000000001",
+  "payeeName": "Ada Fenwick",
+  "amount": 5353.93,
+  "currency": "GBP",
+  "reference": "TEST REF 01",
+  "idempotencyKey": "fixture-01",
+  "confirmedDuplicate": false
+}

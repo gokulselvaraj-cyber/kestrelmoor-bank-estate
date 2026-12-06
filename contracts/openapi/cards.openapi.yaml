@@ -1,0 +1,195 @@
+openapi: 3.0.3
+info:
+  title: Kestrelmoor cards-service
+  version: 1.9.0
+  description: Debit cards.
+paths:
+  /v1/cards:
+    get:
+      operationId: listCards
+      summary: The caller's cards
+      tags:
+      - cards
+      security:
+      - bearerAuth:
+        - cards.read
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Card'
+  /v1/cards/{cardId}/freeze:
+    post:
+      operationId: freezeCard
+      summary: Freeze a card
+      tags:
+      - cards
+      security:
+      - bearerAuth:
+        - cards.write
+      parameters:
+      - &id001
+        name: cardId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Card'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+  /v1/cards/{cardId}/unfreeze:
+    post:
+      operationId: unfreezeCard
+      summary: Unfreeze a card
+      tags:
+      - cards
+      security:
+      - bearerAuth:
+        - cards.write
+      parameters:
+      - *id001
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Card'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+  /v1/cards/{cardId}/lost:
+    post:
+      operationId: reportLost
+      summary: Report lost or stolen and order a replacement
+      tags:
+      - cards
+      security:
+      - bearerAuth:
+        - cards.write
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LostRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Card'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    E400:
+      description: Request not valid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E403:
+      description: Not allowed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E404:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E409:
+      description: Conflict with the current state
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E422:
+      description: Business rule refused the request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E503:
+      description: A downstream system is unavailable
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        traceId:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+      required:
+      - code
+    Card:
+      type: object
+      properties:
+        cardId:
+          type: string
+          format: uuid
+        accountId:
+          type: string
+        lastFour:
+          type: string
+        expiry:
+          type: string
+          example: 11/30
+        status:
+          type: string
+          enum:
+          - ORDERED
+          - ACTIVE
+          - FROZEN
+          - LOST
+          - STOLEN
+          - EXPIRED
+          - REPLACED
+        contactless: &id002
+          type: boolean
+    LostRequest:
+      type: object
+      properties:
+        stolen: *id002
+        embossName:
+          type: string
+          maxLength: 26
+      required:
+      - stolen
+      - embossName

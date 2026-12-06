@@ -1,0 +1,12 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: statements-batch
+  description: Monthly statements from the ledger extract
+  annotations:
+    gitlab.com/project-slug: kestrelmoor/retail-platform
+spec:
+  type: batch
+  lifecycle: production
+  owner: team-data-platform
+  system: retail-banking

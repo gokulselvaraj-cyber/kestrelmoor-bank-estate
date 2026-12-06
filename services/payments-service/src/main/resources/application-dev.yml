@@ -1,0 +1,12 @@
+payments:
+  accounts-service:
+    base-url: http://accounts-service.dev.kestrelmoor.internal:8080
+  clearwater:
+    base-url: https://sandbox.clearwater-payments.example/v3
+  fx:
+    target: fxquotes-sandbox.northbridge-fx.example:443
+  export:
+    directory: /tmp/export/ledger
+logging:
+  level:
+    com.kestrelmoor: DEBUG

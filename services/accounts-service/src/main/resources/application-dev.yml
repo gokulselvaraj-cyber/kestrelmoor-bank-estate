@@ -1,0 +1,15 @@
+spring:
+  jpa:
+    show-sql: true
+accounts:
+  customer-service:
+    base-url: http://customer-service.dev.kestrelmoor.internal:8080
+  ledger:
+    ctg:
+      host: ctg-dev.kestrelmoor.internal
+      server: KMCICSD1
+features:
+  balance-from-replica: true
+logging:
+  level:
+    com.kestrelmoor: DEBUG

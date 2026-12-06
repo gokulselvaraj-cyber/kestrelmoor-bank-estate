@@ -1,0 +1,11 @@
+groups:
+- name: notifications
+  rules:
+  - alert: NotificationsDeadLettered
+    expr: sum(increase(notifications_handled_total{result="error"}[1h])) > 50
+    for: 15m
+    labels:
+      severity: ticket
+    annotations:
+      summary: More than 50 notifications dead-lettered in an hour
+      runbook: ops/runbooks/notifications.md

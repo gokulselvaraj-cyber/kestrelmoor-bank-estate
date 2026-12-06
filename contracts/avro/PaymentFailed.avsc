@@ -1,0 +1,24 @@
+{
+  "type": "record",
+  "name": "PaymentFailed",
+  "namespace": "com.kestrelmoor.events",
+  "doc": "PaymentFailed event. Key: accountId.",
+  "fields": [
+    {
+      "name": "paymentId",
+      "type": "string"
+    },
+    {
+      "name": "accountId",
+      "type": "string"
+    },
+    {
+      "name": "partyId",
+      "type": "string"
+    },
+    {
+      "name": "reasonCode",
+      "type": "string"
+    }
+  ]
+}

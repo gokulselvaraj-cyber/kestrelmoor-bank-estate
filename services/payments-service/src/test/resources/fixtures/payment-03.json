@@ -1,0 +1,10 @@
+{
+  "accountId": "KMA-0000000003",
+  "payeeId": "00000000-0000-4000-8000-000000000003",
+  "payeeName": "Priya Lowden",
+  "amount": 6819.96,
+  "currency": "EUR",
+  "reference": "TEST REF 03",
+  "idempotencyKey": "fixture-03",
+  "confirmedDuplicate": false
+}

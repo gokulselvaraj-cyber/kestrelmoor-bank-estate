@@ -1,0 +1,542 @@
+openapi: 3.0.3
+info:
+  title: Kestrelmoor accounts-service
+  version: 2.14.0
+  description: Accounts, balances, funds holds, standing orders and statements.
+servers:
+- url: http://accounts-service.prod.kestrelmoor.internal:8080
+  description: production
+tags:
+- name: accounts
+- name: holds
+- name: standing-orders
+- name: statements
+paths:
+  /v1/accounts:
+    get:
+      operationId: listAccounts
+      summary: Accounts of a party
+      tags:
+      - accounts
+      security:
+      - bearerAuth:
+        - accounts.read
+      parameters:
+      - name: partyId
+        in: query
+        required: true
+        schema:
+          type: string
+          pattern: ^KMC-\d{8}$
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Account'
+        '400':
+          $ref: '#/components/responses/E400'
+    post:
+      operationId: openAccount
+      summary: Open an account (KYC must be PASSED)
+      tags:
+      - accounts
+      security:
+      - bearerAuth:
+        - accounts.write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OpenAccountRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '400':
+          $ref: '#/components/responses/E400'
+        '422':
+          $ref: '#/components/responses/E422'
+  /v1/accounts/{accountId}:
+    get:
+      operationId: getAccount
+      summary: One account
+      tags:
+      - accounts
+      security:
+      - bearerAuth:
+        - accounts.read
+      parameters:
+      - &id001
+        name: accountId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^KMA-\d{10}$
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '404':
+          $ref: '#/components/responses/E404'
+  /v1/accounts/{accountId}/balance:
+    get:
+      operationId: getBalance
+      summary: Ledger, held and available balance
+      tags:
+      - accounts
+      security:
+      - bearerAuth:
+        - accounts.read
+      description: Available = ledger + overdraft limit - open holds. The ledger balance comes from CICS KMBAL00
+        or the Oracle replica, depending on features.balance-from-replica.
+      parameters:
+      - *id001
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Balance'
+        '404':
+          $ref: '#/components/responses/E404'
+        '503':
+          $ref: '#/components/responses/E503'
+  /v1/accounts/{accountId}/holds:
+    post:
+      operationId: placeHold
+      summary: Place a funds hold
+      tags:
+      - holds
+      security:
+      - bearerAuth:
+        - holds.write
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HoldRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hold'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+  /v1/accounts/{accountId}/holds/{holdId}:
+    delete:
+      operationId: releaseHold
+      summary: Release a funds hold
+      tags:
+      - holds
+      security:
+      - bearerAuth:
+        - holds.write
+      parameters:
+      - *id001
+      - name: holdId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: No content
+        '404':
+          $ref: '#/components/responses/E404'
+  /v1/accounts/{accountId}/interest-preview:
+    get:
+      operationId: interestPreview
+      summary: Projected interest
+      tags:
+      - accounts
+      security:
+      - bearerAuth:
+        - accounts.read
+      parameters:
+      - *id001
+      - name: days
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 366
+          default: 30
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InterestPreview'
+        '404':
+          $ref: '#/components/responses/E404'
+  /v1/accounts/{accountId}/statements:
+    get:
+      operationId: listStatements
+      summary: Up to 24 most recent statements
+      tags:
+      - statements
+      security:
+      - bearerAuth:
+        - accounts.read
+      parameters:
+      - *id001
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StatementSummary'
+        '404':
+          $ref: '#/components/responses/E404'
+  /v1/accounts/{accountId}/standing-orders:
+    get:
+      operationId: listStandingOrders
+      summary: Standing orders on an account
+      tags:
+      - standing-orders
+      security:
+      - bearerAuth:
+        - accounts.read
+      parameters:
+      - *id001
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StandingOrder'
+        '404':
+          $ref: '#/components/responses/E404'
+    post:
+      operationId: createStandingOrder
+      summary: Set up a standing order (current accounts only)
+      tags:
+      - standing-orders
+      security:
+      - bearerAuth:
+        - accounts.write
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StandingOrderRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StandingOrder'
+        '400':
+          $ref: '#/components/responses/E400'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+  /v1/accounts/{accountId}/standing-orders/{standingOrderId}:
+    delete:
+      operationId: cancelStandingOrder
+      summary: Cancel a standing order
+      tags:
+      - standing-orders
+      security:
+      - bearerAuth:
+        - accounts.write
+      parameters:
+      - *id001
+      - name: standingOrderId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: No content
+        '404':
+          $ref: '#/components/responses/E404'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    E400:
+      description: Request not valid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E403:
+      description: Not allowed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E404:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E409:
+      description: Conflict with the current state
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E422:
+      description: Business rule refused the request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E503:
+      description: A downstream system is unavailable
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        traceId:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+      required:
+      - code
+    OpenAccountRequest:
+      type: object
+      properties:
+        partyId:
+          type: string
+          pattern: ^KMC-\d{8}$
+        productCode: &id002
+          type: string
+          enum:
+          - CUR
+          - CPL
+          - STU
+          - SAV
+          - ISA
+          - FIX
+          - BUS
+          - JNR
+        requestedOverdraft:
+          type: number
+          minimum: 0
+        channel:
+          type: string
+      required:
+      - partyId
+      - productCode
+    Account:
+      type: object
+      properties:
+        accountId:
+          type: string
+        partyId:
+          type: string
+        productCode: *id002
+        sortCode:
+          type: string
+          example: 40-12-61
+        accountNumber:
+          type: string
+        status:
+          type: string
+          enum:
+          - PENDING
+          - ACTIVE
+          - DORMANT
+          - BLOCKED
+          - CLOSED
+        overdraftLimit:
+          type: number
+        openedAt:
+          type: string
+          format: date-time
+    Balance:
+      type: object
+      properties:
+        accountId:
+          type: string
+        ledgerBalance:
+          type: number
+        heldAmount:
+          type: number
+        availableBalance:
+          type: number
+        currency:
+          type: string
+        source:
+          type: string
+        asAt:
+          type: string
+          format: date-time
+    HoldRequest:
+      type: object
+      properties:
+        amount:
+          type: number
+          exclusiveMinimum: true
+          minimum: 0
+        reference:
+          type: string
+          maxLength: 40
+        sourceSystem:
+          type: string
+        expiryHours:
+          type: integer
+      required:
+      - amount
+      - reference
+      - sourceSystem
+    Hold:
+      type: object
+      properties:
+        holdId:
+          type: string
+          format: uuid
+        accountId:
+          type: string
+        amount:
+          type: number
+        reference:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+    InterestPreview:
+      type: object
+      properties:
+        accountId:
+          type: string
+        balance:
+          type: number
+        grossRatePercent:
+          type: number
+        days:
+          type: integer
+        projectedInterest:
+          type: number
+        basis:
+          type: string
+    StatementSummary:
+      type: object
+      properties:
+        statementId:
+          type: string
+          format: uuid
+        periodStart:
+          type: string
+          format: date
+        periodEnd:
+          type: string
+          format: date
+        pageCount:
+          type: integer
+        downloadPath:
+          type: string
+    StandingOrderRequest:
+      type: object
+      properties:
+        payeeId:
+          type: string
+          format: uuid
+        amount:
+          type: number
+          minimum: 1
+        reference:
+          type: string
+          maxLength: 18
+        frequency:
+          type: string
+          enum:
+          - WEEKLY
+          - MONTHLY
+          - QUARTERLY
+          - ANNUAL
+        firstPayment:
+          type: string
+          format: date
+        finalPayment:
+          type: string
+          format: date
+      required:
+      - payeeId
+      - amount
+      - reference
+      - frequency
+      - firstPayment
+    StandingOrder:
+      type: object
+      properties:
+        standingOrderId:
+          type: string
+          format: uuid
+        payeeId:
+          type: string
+          format: uuid
+        amount:
+          type: number
+        reference:
+          type: string
+        frequency:
+          type: string
+        nextPayment:
+          type: string
+          format: date
+        finalPayment:
+          type: string
+          format: date
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - COMPLETED
+          - CANCELLED
+          - SUSPENDED
+        lastResult:
+          type: string

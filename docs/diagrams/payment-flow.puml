@@ -1,0 +1,24 @@
+@startuml
+actor Customer
+participant "customer-portal" as Portal
+participant "gateway-bff" as BFF
+participant "payments-service" as Pay
+participant "accounts-service" as Acc
+participant "Clearwater" as CW
+queue "Kafka" as K
+
+Customer -> Portal : payee, amount, reference
+Portal -> BFF : POST /api/payments
+BFF -> Pay : POST /v1/payments
+Pay -> Pay : limits, duplicate check, review rules
+alt needs review
+  Pay --> BFF : status REVIEW
+else straight through
+  Pay -> Acc : POST /v1/accounts/{id}/holds
+  Pay -> CW : submitTransfer
+  CW --> Pay : ACCEPTED
+  Pay -> K : payments.settled
+  Pay --> BFF : status SETTLED
+end
+BFF --> Portal : payment
+@enduml

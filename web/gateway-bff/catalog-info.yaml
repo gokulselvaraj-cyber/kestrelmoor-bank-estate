@@ -1,0 +1,16 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: gateway-bff
+  description: Backend for the customer portal
+  annotations:
+    gitlab.com/project-slug: kestrelmoor/retail-platform
+spec:
+  type: service
+  lifecycle: production
+  owner: team-digital
+  system: retail-banking
+  consumesApis:
+  - accounts-api
+  - payments-api
+  - customer-api

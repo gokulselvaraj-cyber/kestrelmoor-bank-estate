@@ -1,0 +1,39 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: statements-monthly
+  namespace: retail
+spec:
+  schedule: 0 2 1 * *
+  timeZone: Europe/London
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          serviceAccountName: statements-batch
+          restartPolicy: Never
+          containers:
+          - name: statements-monthly
+            image: europe-west2-docker.pkg.dev/km-shared/retail/statements-batch:2.3.1
+            args:
+            - --config
+            - config/statements.ini
+            env:
+            - name: DB_HOST
+              value: kmbank-prod.sql.kestrelmoor.internal
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: statements-db
+                  key: password
+            volumeMounts:
+            - name: landing
+              mountPath: /landing
+          volumes:
+          - name: landing
+            persistentVolumeClaim:
+              claimName: ledger-landing

@@ -1,0 +1,11 @@
+payments:
+  limits:
+    # Raised for the performance test pack so bulk scenarios are not stopped by the limit.
+    daily-gbp: 50000
+    single-gbp: 50000
+  accounts-service:
+    base-url: http://accounts-service.test.kestrelmoor.internal:8080
+  clearwater:
+    base-url: https://sandbox.clearwater-payments.example/v3
+  fx:
+    target: fxquotes-sandbox.northbridge-fx.example:443
